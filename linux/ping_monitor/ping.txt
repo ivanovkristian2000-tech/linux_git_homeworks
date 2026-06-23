@@ -1,0 +1,30 @@
+#!/bin/bash
+ 
+read -p "Введите адрес: " ADRES
+COUNT=0
+
+while true
+ do
+   PING_OUTPUT=$(ping -c 1 "$ADRES")
+   PING=$?
+   if [ $PING -ne 0 ]
+     then
+       ((COUNT ++ ))
+       if [ $COUNT -ge 3 ]
+         then
+           echo "Warning: Более трех ошибок!"
+       fi
+   else 
+       COUNT=0
+       PING_TIME=$(echo "$PING_OUTPUT" | awk -F'time=' '/time=/{print $2}' | awk '{print $1}')
+       echo "Время ответа: $PING_TIME ms"
+       if awk -v time="$PING_TIME" 'BEGIN { exit !(time > 100) }'
+         then
+           echo "Warning: время ответа больше 100 ms!"
+       fi
+   fi
+
+sleep 1
+ done
+
+
